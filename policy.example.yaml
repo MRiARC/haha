@@ -1,0 +1,34 @@
+# Copy this to policy.yaml and change the paths to your own.
+# Anything not matched below is denied. First match wins, top to bottom.
+apiVersion: haha/v1
+
+rules:
+  # Secrets stay shut even inside a directory that is otherwise open.
+  - path: "~/code/**/.env"
+    action: read
+    require: deny
+
+  - path: "~/.ssh/**"
+    action: read
+    require: deny
+
+  # Reading your project is free. This is what makes the agent useful.
+  - path: "~/code/**"
+    action: read
+    require: allow
+
+  # Writing always asks, and shows the diff first.
+  - path: "~/code/**"
+    action: write
+    require: approve
+
+  # Commands always ask, and there is no diff to show, so read the command.
+  - path: "go test ./..."
+    action: exec
+    require: approve
+
+  - path: "gofmt *"
+    action: exec
+    require: approve
+
+  # Anything else, anywhere else: denied by the default, not by a rule.
