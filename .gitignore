@@ -1,0 +1,28 @@
+# Binaries
+haha
+hahad
+haha-client
+*.exe
+*.exe~
+*.test
+*.out
+
+# Local policy and data. policy.example.yaml is committed, policy.yaml is yours.
+policy.yaml
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Build and vendor output
+/dist/
+/vendor/
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
