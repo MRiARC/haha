@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Look for Go files
+        id: gofiles
+        run: |
+          if find . -name '*.go' -not -path './.git/*' | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No Go files yet, so gofmt, vet, build and test are skipped."
+          fi
+
+      - name: gofmt
+        if: steps.gofiles.outputs.found == 'true'
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        if: steps.gofiles.outputs.found == 'true'
+        run: go vet ./...
+
+      - name: go build
+        if: steps.gofiles.outputs.found == 'true'
+        run: go build ./...
+
+      - name: go test
+        if: steps.gofiles.outputs.found == 'true'
+        run: go test ./...
